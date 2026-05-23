@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CareerCraft AI</title>
+  <style>
+    :root {
+      --bg: #08100d;
+      --bg2: #0d1713;
+      --panel: rgba(10, 19, 16, 0.92);
+      --panel-2: rgba(14, 26, 21, 0.96);
+      --line: rgba(122, 255, 190, 0.14);
+      --line-2: rgba(122, 255, 190, 0.26);
+      --text: #e9fbf2;
+      --muted: #8ca99a;
+      --dim: #557066;
+      --green: #7affbe;
+      --green-2: #49d98f;
+      --amber: #ffd66a;
+      --red: #ff7a7a;
+      --cyan: #70dbff;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(122, 255, 190, 0.15), transparent 26%),
+        radial-gradient(circle at 84% 10%, rgba(112, 219, 255, 0.10), transparent 24%),
+        linear-gradient(180deg, #07100c 0%, #050806 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(122, 255, 190, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122, 255, 190, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 84%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .app {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 34px;
+    }
+
+    .hero,
+    .shell,
+    .panel,
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(10, 21, 16, 0.95), rgba(5, 10, 8, 0.92));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      border-radius: 30px;
+      padding: 28px 30px 26px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "CAREERCRAFT";
+      position: absolute;
+      right: 26px;
+      top: 14px;
+      font-family: var(--mono);
+      font-size: clamp(40px, 9vw, 120px);
+      font-weight: 800;
+      color: rgba(122, 255, 190, 0.07);
+      letter-spacing: -0.09em;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 18px var(--green);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 24px;
+      align-items: end;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 7vw, 92px);
+      line-height: 0.94;
+      letter-spacing: -0.08em;
+      max-width: 940px;
+    }
+
+    .hero p {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.7;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .primary,
+    .ghost,
+    .mini {
+      padding: 13px 16px;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--green);
+      color: #08130d;
+      box-shadow: 0 14px 32px rgba(122, 255, 190, 0.14);
+    }
+
+    .ghost,
+    .mini {
+      background: rgba(122, 255, 190, 0.08);
+      color: var(--text);
+      border: 1px solid var(--line-2);
+    }
+
+    .status-card {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 20px;
+    }
+
+    .status-card .label,
+    .panel-title,
+    .section-kicker,
+    .small-label,
+    .metric span,
+    .mini-label,
+    code,
+    .mono {
+      font-family: var(--mono);
+    }
+
+    .status-card .label,
+    .small-label,
+    .mini-label,
+    .metric span {
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-card strong {
+      display: block;
+      font-size: 38px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin-top: 10px;
+    }
+
+    .status-card .sub {
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(122, 255, 190, 0.06);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .status-chip i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
+      display: inline-block;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 348px minmax(0, 1fr) 420px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .panel .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .panel .head h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .panel .body {
+      padding: 16px 18px 18px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label,
+    .choice-group .title {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .provider-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .provider-tabs button {
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      box-shadow: none;
+    }
+
+    .provider-tabs button.active {
+      background: var(--green);
+      color: #08130d;
+    }
+
+    .provider-meta {
+      display: grid;
+      gap: 4px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .provider-meta strong {
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .provider-meta span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .choice-group .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-group button {
+      background: rgba(122, 255, 190, 0.06);
+      color: var(--text);
+      border: 1px solid var(--line);
+      min-height: 42px;
+      padding: 10px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-group button.selected {
+      background: rgba(122, 255, 190, 0.16);
+      border-color: var(--line-2);
+      color: var(--green);
+    }
+
+    .choice-group button small {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .help {
+      margin: 0;
+      color: var(--dim);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .steps {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 18px 0;
+    }
+
+    .step-nav button {
+      padding: 10px 13px;
+      background: rgba(122, 255, 190, 0.06);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-weight: 800;
+    }
+
+    .step-nav button.active {
+      background: var(--green);
+      color: #08130d;
+    }
+
+    .step-card {
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .step-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .step-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .question-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .question-nav button {
+      padding: 10px 12px;
+      background: rgba(122, 255, 190, 0.06);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .question-nav button.active {
+      background: rgba(122, 255, 190, 0.16);
+      color: var(--green);
+      border-color: var(--line-2);
+    }
+
+    .input-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .input-grid .full { grid-column: 1 / -1; }
+
+    .stage {
+      display: grid;
+      gap: 16px;
+      padding: 16px 18px 18px;
+    }
+
+    .flow-banner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flow-banner .pill {
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(122, 255, 190, 0.06);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .flow-banner .pill.active {
+      color: var(--green);
+      border-color: var(--line-2);
+      background: rgba(122, 255, 190, 0.16);
+    }
+
+    .package-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -0.05em;
+      margin: 8px 0 2px;
+    }
+
+    .metric p,
+    .summary-card p,
+    .bullet-card li {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .summary-card,
+    .bullet-card,
+    .chat-card {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 16px;
+    }
+
+    .section-kicker {
+      display: block;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    .bullet-card ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .analysis-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .analysis-item {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+      display: grid;
+      gap: 8px;
+    }
+
+    .analysis-item strong {
+      font-size: 16px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(122, 255, 190, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .tag.good { color: var(--green); }
+    .tag.warn { color: var(--amber); }
+    .tag.bad { color: var(--red); }
+    .tag.info { color: var(--cyan); }
+
+    .chat-log {
+      display: grid;
+      gap: 10px;
+      max-height: 246px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .bubble {
+      max-width: 100%;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+      line-height: 1.55;
+    }
+
+    .bubble.me {
+      background: rgba(122, 255, 190, 0.12);
+      border-color: var(--line-2);
+    }
+
+    .bubble .who {
+      display: block;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    .bubble.me .who { color: var(--green); }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .footer-actions .mini {
+      font-size: 13px;
+      padding: 11px 12px;
+    }
+
+    code {
+      color: var(--green);
+      background: rgba(122, 255, 190, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+
+    .muted { color: var(--muted); }
+    .green { color: var(--green); }
+    .amber { color: var(--amber); }
+    .red { color: var(--red); }
+
+    @media (max-width: 1280px) {
+      .layout { grid-template-columns: 320px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 900px) {
+      .app { width: min(100% - 18px, 1480px); padding-top: 10px; }
+      .hero { padding: 22px; border-radius: 22px; }
+      .hero-grid,
+      .layout,
+      .input-grid,
+      .package-grid,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero p { font-size: 16px; }
+      .hero-actions,
+      .footer-actions,
+      .question-nav,
+      .flow-banner { gap: 8px; }
+      .panel .head,
+      .step-nav { padding-inline: 14px; }
+      .panel .body,
+      .stage { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero panel">
+      <div class="eyebrow"><span></span> Guided career application engine</div>
+      <div class="hero-grid">
+        <div>
+          <h1>CareerCraft AI</h1>
+          <p>
+            Turn a guided career interview into a role-fit analysis, a tailored CV summary, a polished cover letter, and short application answers. MiMo is the default provider, OpenAI is the fallback.
+          </p>
+          <div class="hero-actions">
+            <button class="primary" id="copyPackageBtn">Copy package</button>
+            <button class="ghost" id="exportMdBtn">Export Markdown</button>
+            <button class="ghost" id="resetBtn">Reset sample</button>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="label">Active provider</div>
+          <strong id="activeProviderLabel">MiMo</strong>
+          <div class="sub" id="activeProviderDesc">Default engine for analysis and generation.</div>
+          <div class="status-chip"><i></i> demo-ready / local settings</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="head">
+          <h2>Provider settings</h2>
+          <span class="small-label">local only</span>
+        </div>
+        <div class="body stack">
+          <div class="provider-tabs" role="tablist" aria-label="AI provider">
+            <button id="tabMiMo" class="active" type="button">MiMo</button>
+            <button id="tabOpenAI" type="button">OpenAI</button>
+          </div>
+          <div class="provider-meta">
+            <strong id="providerName">MiMo</strong>
+            <span id="providerMeta">Default provider for career analysis and generation.</span>
+          </div>
+          <div class="field">
+            <label for="apiKey">API key</label>
+            <input id="apiKey" type="password" placeholder="Stored only in this browser" />
+          </div>
+          <div class="field">
+            <label for="language">Output language</label>
+            <select id="language">
+              <option value="en">English</option>
+              <option value="id">Bahasa Indonesia</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tone">Tone</label>
+            <select id="tone">
+              <option value="professional">Professional</option>
+              <option value="confident">Confident</option>
+              <option value="formal">Formal</option>
+              <option value="friendly">Friendly</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="role">Target role</label>
+            <input id="role" placeholder="Product Designer, Frontend Engineer, Growth Lead..." />
+          </div>
+          <div class="field">
+            <label for="company">Company</label>
+            <input id="company" placeholder="Company name" />
+          </div>
+          <div class="field">
+            <label for="jobDesc">Job description</label>
+            <textarea id="jobDesc" placeholder="Paste the job description here"></textarea>
+          </div>
+          <p class="help">
+            Keys are stored in <code>localStorage</code> for demo use. For production, proxy provider calls through your own backend so keys do not reach the client.
+          </p>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="head">
+          <h2>Career flow</h2>
+          <span class="small-label" id="flowLabel">Step 1 of 5</span>
+        </div>
+        <div class="step-nav" id="stepNav">
+          <button type="button" class="active" data-step="0">Role setup</button>
+          <button type="button" data-step="1">Interview</button>
+          <button type="button" data-step="2">Fit analysis</button>
+          <button type="button" data-step="3">Package</button>
+          <button type="button" data-step="4">Refine</button>
+        </div>
+        <div class="stage" id="stageRoot"></div>
+      </section>
+
+      <aside class="panel sidebar-right">
+        <div class="head">
+          <h2>Live output</h2>
+          <span class="small-label" id="scoreLabel">Role fit</span>
+        </div>
+        <div class="body">
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Fit</span>
+              <strong id="fitScore">78%</strong>
+              <p id="fitScoreDesc">Estimated match for the target role.</p>
+            </div>
+            <div class="metric">
+              <span>Skill</span>
+              <strong id="skillScore">82%</strong>
+              <p>Skill coverage against the role brief.</p>
+            </div>
+            <div class="metric">
+              <span>Keywords</span>
+              <strong id="keywordScore">69%</strong>
+              <p>Keyword coverage from the job description.</p>
+            </div>
+            <div class="metric">
+              <span>Confidence</span>
+              <strong id="confidenceScore">High</strong>
+              <p>How assertive the positioning should feel.</p>
+            </div>
+          </div>
+
+          <div class="analysis-list" id="analysisList"></div>
+
+          <div class="summary-card" style="margin-top:14px;">
+            <span class="section-kicker">Career match summary</span>
+            <p id="summaryText"></p>
+          </div>
+
+          <div class="bullet-card" style="margin-top:14px;">
+            <span class="section-kicker">Key selling points</span>
+            <ul id="sellingPoints"></ul>
+          </div>
+
+          <div class="chat-card" style="margin-top:14px;">
+            <span class="section-kicker">Refine chat</span>
+            <div class="chat-log" id="chatLog"></div>
+            <div class="footer-actions">
+              <button class="mini" id="moreFormalBtn" type="button">More formal</button>
+              <button class="mini" id="lessAIBtn" type="button">Less AI-sounding</button>
+              <button class="mini" id="shorterBtn" type="button">Shorter</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'careercraft-ai-v1';
+    const defaultState = {
+      provider: 'mimo',
+      apiKey: '',
+      language: 'en',
+      tone: 'professional',
+      role: 'Product Designer',
+      company: 'Northstar Labs',
+      jobDesc: 'We are looking for a Product Designer who can own user flows, work with product and engineering, and ship thoughtful interfaces. The ideal candidate has strong UX judgement, can present design decisions clearly, and is comfortable collaborating across teams.',
+      step: 0,
+      questions: [
+        'What is your current title and domain?',
+        'What are your strongest skills and tools?',
+        'What achievement are you most proud of?',
+        'Why do you want this specific role and company?',
+        'What should the AI avoid overstating in your application materials?'
+      ],
+      answers: [
+        'I work across product design, UX flows, and implementation-aware collaboration.',
+        'I am strongest in interface design, user flows, product thinking, Figma, and cross-functional communication.',
+        'I have led product improvements that increased clarity, reduced friction, and made the workflow easier to use.',
+        'I want a role where I can solve practical product problems and work closely with product and engineering.',
+        'Avoid exaggerating seniority or claiming expertise I do not have. Keep the language honest and grounded.'
+      ],
+      interviewIndex: 0,
+      notes: [
+        'Need a stronger opening line for the cover letter.',
+        'Keep the summary grounded and not overly polished.'
+      ],
+      conversation: [
+        { who: 'Coach', text: 'Let\'s turn your background into a tailored application package.' },
+        { who: 'You', text: 'I want a package that feels natural, specific, and not AI-generated.' },
+        { who: 'Coach', text: 'Perfect. We\'ll build the materials from your actual experience and the job brief.' }
+      ]
+    };
+
+    const sample = JSON.parse(JSON.stringify(defaultState));
+    const state = loadState();
+    const els = {
+      tabMiMo: document.getElementById('tabMiMo'),
+      tabOpenAI: document.getElementById('tabOpenAI'),
+      providerName: document.getElementById('providerName'),
+      providerMeta: document.getElementById('providerMeta'),
+      activeProviderLabel: document.getElementById('activeProviderLabel'),
+      activeProviderDesc: document.getElementById('activeProviderDesc'),
+      apiKey: document.getElementById('apiKey'),
+      language: document.getElementById('language'),
+      tone: document.getElementById('tone'),
+      role: document.getElementById('role'),
+      company: document.getElementById('company'),
+      jobDesc: document.getElementById('jobDesc'),
+      stepNav: document.getElementById('stepNav'),
+      stageRoot: document.getElementById('stageRoot'),
+      flowLabel: document.getElementById('flowLabel'),
+      fitScore: document.getElementById('fitScore'),
+      skillScore: document.getElementById('skillScore'),
+      keywordScore: document.getElementById('keywordScore'),
+      confidenceScore: document.getElementById('confidenceScore'),
+      fitScoreDesc: document.getElementById('fitScoreDesc'),
+      analysisList: document.getElementById('analysisList'),
+      summaryText: document.getElementById('summaryText'),
+      sellingPoints: document.getElementById('sellingPoints'),
+      chatLog: document.getElementById('chatLog'),
+      copyPackageBtn: document.getElementById('copyPackageBtn'),
+      exportMdBtn: document.getElementById('exportMdBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      moreFormalBtn: document.getElementById('moreFormalBtn'),
+      lessAIBtn: document.getElementById('lessAIBtn'),
+      shorterBtn: document.getElementById('shorterBtn')
+    };
+
+    const providerMeta = {
+      mimo: {
+        name: 'MiMo',
+        desc: 'Default provider for analysis and generation. Best used as the primary engine in this demo.',
+        endpoint: 'MiMo API ready'
+      },
+      openai: {
+        name: 'OpenAI',
+        desc: 'Fallback provider for comparison, backup generation, or alternate wording.',
+        endpoint: 'OpenAI fallback ready'
+      }
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        return { ...defaultState, ...saved };
+      } catch {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function sampleText(source) {
+      return source
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 11)
+        .join(' ');
+    }
+
+    function uniq(arr) {
+      return [...new Set(arr.filter(Boolean))];
+    }
+
+    function getKeywords(text) {
+      const lower = (text || '').toLowerCase();
+      const groups = [
+        ['UX', ['ux', 'user', 'product', 'workflow', 'research', 'prototype', 'wireframe']],
+        ['Design', ['design', 'figma', 'interface', 'layout', 'visual', 'interaction', 'accessibility']],
+        ['Frontend', ['react', 'frontend', 'typescript', 'css', 'component', 'app', 'web']],
+        ['Leadership', ['lead', 'stakeholder', 'cross-functional', 'mentor', 'collaborate', 'ownership']],
+        ['Data', ['analytics', 'metrics', 'testing', 'experiment', 'sql', 'dashboard', 'insight']]
+      ];
+      return groups.filter(([, words]) => words.some((word) => lower.includes(word))).map(([label]) => label);
+    }
+
+    function computeMetrics() {
+      const jd = state.jobDesc.toLowerCase();
+      const answers = state.answers.join(' ').toLowerCase();
+      const profile = `${state.role} ${state.company} ${state.answers.join(' ')}`.toLowerCase();
+      const jdWords = uniq((state.jobDesc.match(/\b[a-zA-Z]{4,}\b/g) || []).map((w) => w.toLowerCase()));
+      const matched = jdWords.filter((word) => profile.includes(word)).length;
+      const keywordCoverage = jdWords.length ? Math.round((matched / Math.min(jdWords.length, 28)) * 100) : 0;
+      const skillSignals = getKeywords(answers).length * 16 + (answers.includes('led') ? 8 : 0) + (answers.includes('collaborat') ? 8 : 0);
+      const fit = Math.max(42, Math.min(96, Math.round(58 + skillSignals / 2 + keywordCoverage / 4)));
+      const skill = Math.max(40, Math.min(96, Math.round(62 + getKeywords(answers).length * 8 + (answers.length > 180 ? 8 : 0))));
+      const confidence = fit >= 82 ? 'Very high' : fit >= 68 ? 'High' : fit >= 55 ? 'Medium' : 'Low';
+      const gaps = [];
+      if (!jd.includes('portfolio') && !answers.toLowerCase().includes('portfolio')) gaps.push('Add a portfolio link if the application allows it.');
+      if (!answers.toLowerCase().includes('metric') && !answers.toLowerCase().includes('percent') && !answers.toLowerCase().includes('increase')) gaps.push('Add one measurable impact line.');
+      if (!answers.toLowerCase().includes('collaborat')) gaps.push('Mention working with product, engineering, or stakeholders.');
+      if (state.tone === 'formal') gaps.push('Keep the phrasing lean and direct so it does not sound stiff.');
+      const strengths = [];
+      if (getKeywords(answers).includes('UX')) strengths.push('Strong UX / workflow language');
+      if (getKeywords(answers).includes('Design')) strengths.push('Clear product design signal');
+      if (getKeywords(answers).includes('Leadership')) strengths.push('Evidence of ownership and coordination');
+      if (answers.toLowerCase().includes('problem')) strengths.push('Problem-solving framing');
+      const summary = state.language === 'id'
+        ? `Kamu cukup cocok untuk posisi ${state.role} di ${state.company}. AI melihat kekuatan utama pada ${strengths.slice(0, 2).join(' dan ') || 'pengalaman relevan dan cara kerja yang jelas'}, tetapi kamu masih bisa memperkuat bukti dampak dan kata kunci dari job description.`
+        : `You look like a solid match for ${state.role} at ${state.company}. The strongest signals are ${strengths.slice(0, 2).join(' and ') || 'relevant experience and a clear working style'}, but the package will be stronger with one more concrete impact line and a sharper keyword match.`;
+      const sellingPoints = buildSellingPoints();
+      const fitReason = fit >= 80
+        ? 'Strong fit, with enough signal to position you confidently.'
+        : fit >= 65
+          ? 'Good fit, but some parts need tightening before sending.'
+          : 'Possible fit, but the application needs a sharper angle.';
+      return { fit, skill, keywordCoverage, confidence, summary, strengths, gaps, fitReason, sellingPoints };
+    }
+
+    function buildSellingPoints() {
+      const tokens = [];
+      const answers = state.answers.join(' ');
+      const role = state.role.toLowerCase();
+      const tone = state.tone;
+      if (/design|ux|figma|wireframe|prototype/.test(answers.toLowerCase()) || role.includes('design')) {
+        tokens.push('Can translate product problems into clear flows and interfaces.');
+      }
+      if (/collaborat|stakeholder|product|engineering|cross-functional/.test(answers.toLowerCase())) {
+        tokens.push('Works well across product, design, and engineering.');
+      }
+      if (/lead|own|drive|mentor|coordinate/.test(answers.toLowerCase())) {
+        tokens.push('Shows ownership and initiative in execution.');
+      }
+      if (/metric|percent|increase|growth|result|impact/.test(answers.toLowerCase())) {
+        tokens.push('Can speak in outcomes, not just tasks.');
+      }
+      if (tone === 'formal') {
+        tokens.push('Keeps the application polished and concise.');
+      }
+      if (!tokens.length) {
+        tokens.push('Strong role alignment based on the provided background.');
+        tokens.push('Can tailor the message to the company and job brief.');
+      }
+      return tokens.slice(0, 4);
+    }
+
+    function buildPackage() {
+      const m = computeMetrics();
+      const lang = state.language;
+      const role = state.role;
+      const company = state.company;
+      const tone = state.tone;
+      const strengthLine = m.strengths[0] || 'clear product thinking and practical collaboration';
+      const secondStrength = m.strengths[1] || 'a grounded, outcome-aware approach';
+      const intro = lang === 'id'
+        ? `Saya tertarik melamar posisi ${role} di ${company} karena peran ini cocok dengan pengalaman saya dalam ${strengthLine.toLowerCase()} dan ${secondStrength.toLowerCase()}.`
+        : `I am excited to apply for the ${role} role at ${company} because it aligns with my experience in ${strengthLine.toLowerCase()} and ${secondStrength.toLowerCase()}.`;
+      const body = lang === 'id'
+        ? `Selama bekerja, saya terbiasa memecahkan masalah produk secara terstruktur, berkolaborasi lintas fungsi, dan menjaga hasil kerja tetap jelas bagi tim maupun pengguna. Saya juga suka menyeimbangkan detail eksekusi dengan tujuan bisnis agar output yang dibuat benar-benar berguna.`
+        : `In my work, I have focused on solving product problems in a structured way, collaborating across functions, and keeping the end result clear for both the team and the user. I also like balancing execution detail with business goals so the output is genuinely useful.`;
+      const closing = lang === 'id'
+        ? `Saya ingin kesempatan untuk mendiskusikan bagaimana saya dapat berkontribusi di ${company}. Terima kasih atas waktunya.`
+        : `I would welcome the opportunity to discuss how I can contribute to ${company}. Thank you for your time and consideration.`;
+      const coverLetter = [
+        intro,
+        body,
+        closing
+      ].join('\n\n');
+      const cvSummary = lang === 'id'
+        ? `Profesional ${role.toLowerCase()} dengan fokus pada ${strengthLine.toLowerCase()}, ${secondStrength.toLowerCase()}, dan komunikasi lintas tim yang rapi.`
+        : `${role} with a focus on ${strengthLine.toLowerCase()}, ${secondStrength.toLowerCase()}, and clear cross-functional communication.`;
+      const applicationAnswer = lang === 'id'
+        ? `Saya cocok untuk peran ini karena saya bisa menggabungkan pemikiran produk, eksekusi yang rapi, dan komunikasi yang jelas. Saya juga terbiasa menyesuaikan solusi dengan kebutuhan tim dan konteks bisnis.`
+        : `I am a good fit for this role because I combine product thinking, clean execution, and clear communication. I am also used to adapting solutions to the team and business context.`;
+      return {
+        cvSummary,
+        coverLetter,
+        applicationAnswer,
+        bullets: m.sellingPoints,
+      };
+    }
+
+    function buildAnalysisItems() {
+      const m = computeMetrics();
+      const kws = getKeywords(state.jobDesc);
+      const data = [
+        {
+          title: 'Fit summary',
+          text: m.fitReason,
+          tag: m.fit >= 80 ? { text: 'strong fit', cls: 'good' } : m.fit >= 65 ? { text: 'good fit', cls: 'warn' } : { text: 'needs tightening', cls: 'bad' }
+        },
+        {
+          title: 'Strengths',
+          text: m.strengths.length ? m.strengths.join(' · ') : 'Relevant experience and collaboration style can be emphasized more clearly.',
+          tag: { text: 'positioning', cls: 'info' }
+        },
+        {
+          title: 'Gaps',
+          text: m.gaps.length ? m.gaps.join(' ') : 'No obvious gaps. You still benefit from one measurable impact line.',
+          tag: { text: 'refine', cls: 'warn' }
+        },
+        {
+          title: 'ATS keywords',
+          text: kws.length ? kws.join(' · ') : 'No strong keyword clusters detected yet.',
+          tag: { text: `${m.keywordCoverage}% coverage`, cls: m.keywordCoverage >= 70 ? 'good' : 'warn' }
+        }
+      ];
+      return data;
+    }
+
+    function updateMetrics() {
+      const m = computeMetrics();
+      els.fitScore.textContent = `${m.fit}%`;
+      els.skillScore.textContent = `${m.skill}%`;
+      els.keywordScore.textContent = `${m.keywordCoverage}%`;
+      els.confidenceScore.textContent = m.confidence;
+      els.fitScoreDesc.textContent = m.fit >= 80 ? 'High confidence for a tailored application.' : m.fit >= 65 ? 'Good enough to send after a quick polish.' : 'Needs a sharper angle and more concrete proof.';
+      els.summaryText.textContent = m.summary;
+      els.analysisList.innerHTML = '';
+      for (const item of buildAnalysisItems()) {
+        const node = document.createElement('div');
+        node.className = 'analysis-item';
+        node.innerHTML = `
+          <div class="flow-banner"><span class="pill active">${item.title}</span><span class="tag ${item.tag.cls}">${item.tag.text}</span></div>
+          <strong>${item.text.split('.')[0]}.</strong>
+          <p>${item.text}</p>
+        `;
+        els.analysisList.appendChild(node);
+      }
+      els.sellingPoints.innerHTML = '';
+      for (const point of buildPackage().bullets) {
+        const li = document.createElement('li');
+        li.textContent = point;
+        els.sellingPoints.appendChild(li);
+      }
+      renderChat();
+      saveState();
+    }
+
+    function renderChat() {
+      els.chatLog.innerHTML = '';
+      for (const msg of state.conversation) {
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${msg.who === 'You' ? 'me' : ''}`;
+        bubble.innerHTML = `<span class="who">${msg.who}</span>${msg.text}`;
+        els.chatLog.appendChild(bubble);
+      }
+      const packagePreview = buildPackage();
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble me';
+      bubble.innerHTML = `<span class="who">Draft</span>${escapeHtml(packagePreview.cvSummary)}`;
+      els.chatLog.appendChild(bubble);
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderStage() {
+      const stage = state.step;
+      const steps = [
+        roleSetup(),
+        interviewStep(),
+        analysisStep(),
+        packageStep(),
+        refineStep()
+      ];
+      els.stageRoot.innerHTML = steps[stage];
+      els.flowLabel.textContent = `Step ${stage + 1} of 5`;
+      [...els.stepNav.querySelectorAll('button')].forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === stage);
+      });
+      bindStageEvents();
+      updateMetrics();
+    }
+
+    function roleSetup() {
+      const jdHint = state.language === 'id'
+        ? 'Tempel deskripsi pekerjaan dan sesuaikan bahasa / tone sebelum masuk interview.'
+        : 'Paste the job description and tune language / tone before the interview begins.';
+      return `
+        <div class="step-card">
+          <h3>Target role setup</h3>
+          <p>${jdHint}</p>
+          <div class="input-grid">
+            <div class="field">
+              <label>Target role</label>
+              <input id="stageRole" value="${escapeAttr(state.role)}" placeholder="Product Designer" />
+            </div>
+            <div class="field">
+              <label>Company</label>
+              <input id="stageCompany" value="${escapeAttr(state.company)}" placeholder="Company name" />
+            </div>
+            <div class="field full">
+              <label>Job description</label>
+              <textarea id="stageJobDesc">${escapeHtml(state.jobDesc)}</textarea>
+            </div>
+          </div>
+          <div class="question-nav">
+            <button type="button" class="active">Role framing</button>
+            <button type="button">Role brief</button>
+            <button type="button">Application target</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function interviewStep() {
+      const q = state.questions[state.interviewIndex];
+      const a = state.answers[state.interviewIndex];
+      return `
+        <div class="step-card">
+          <h3>Guided career interview</h3>
+          <p>Answer one question at a time. The app uses your answers to shape the summary, cover letter, and short application response.</p>
+          <div class="flow-banner" style="margin-bottom:12px;">
+            ${state.questions.map((item, idx) => `<span class="pill ${idx === state.interviewIndex ? 'active' : ''}">${String(idx + 1).padStart(2, '0')}</span>`).join('')}
+          </div>
+          <div class="field">
+            <label>Current question</label>
+            <input id="interviewAnswer" value="${escapeAttr(a)}" placeholder="Type a grounded answer" />
+          </div>
+          <p class="help" style="margin-top:12px;">${q}</p>
+          <div class="question-nav">
+            <button type="button" data-prev-question>Previous</button>
+            <button type="button" data-next-question>Next</button>
+            <button type="button" data-use-sample>Use sample voice</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function analysisStep() {
+      const m = computeMetrics();
+      const items = buildAnalysisItems();
+      return `
+        <div class="step-card">
+          <h3>Career fit analysis</h3>
+          <p>The AI reviews role fit, keyword coverage, strengths, and gaps before it generates your application package.</p>
+          <div class="metric-grid" style="margin-top:14px;">
+            <div class="metric"><span>Fit</span><strong>${m.fit}%</strong><p>${m.fit >= 80 ? 'Confident positioning.' : 'Needs small refinements.'}</p></div>
+            <div class="metric"><span>Skill</span><strong>${m.skill}%</strong><p>${m.strengths.length || 'Signals from your answers'}</p></div>
+            <div class="metric"><span>Keywords</span><strong>${m.keywordCoverage}%</strong><p>Coverage from the job description.</p></div>
+            <div class="metric"><span>Confidence</span><strong>${m.confidence}</strong><p>How assertive the wording should feel.</p></div>
+          </div>
+          <div class="analysis-list" style="margin-top:14px;">
+            ${items.map((item) => `
+              <div class="analysis-item">
+                <div class="flow-banner"><span class="pill active">${item.title}</span><span class="tag ${item.tag.cls}">${item.tag.text}</span></div>
+                <strong>${item.text.split('.')[0]}.</strong>
+                <p>${item.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function packageStep() {
+      const pkg = buildPackage();
+      return `
+        <div class="step-card">
+          <h3>Career package</h3>
+          <p>Copy-ready outputs that can go straight into a CV, cover letter, application answer, or LinkedIn summary.</p>
+          <div class="package-grid" style="margin-top:14px;">
+            <div class="summary-card">
+              <span class="section-kicker">CV summary</span>
+              <p>${escapeHtml(pkg.cvSummary)}</p>
+            </div>
+            <div class="summary-card">
+              <span class="section-kicker">Application answer</span>
+              <p>${escapeHtml(pkg.applicationAnswer)}</p>
+            </div>
+            <div class="summary-card" style="grid-column:1 / -1;">
+              <span class="section-kicker">Cover letter</span>
+              <p style="white-space: pre-wrap;">${escapeHtml(pkg.coverLetter)}</p>
+            </div>
+          </div>
+          <div class="footer-actions">
+            <button type="button" class="mini" data-copy-field="summary">Copy CV summary</button>
+            <button type="button" class="mini" data-copy-field="cover">Copy cover letter</button>
+            <button type="button" class="mini" data-copy-field="answer">Copy application answer</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function refineStep() {
+      const pkg = buildPackage();
+      return `
+        <div class="step-card">
+          <h3>Refine and export</h3>
+          <p>Use quick edits to shift tone, then export the finished package as Markdown or copy it as one block.</p>
+          <div class="flow-banner">
+            <span class="pill active">More formal</span>
+            <span class="pill active">Less AI-sounding</span>
+            <span class="pill active">Shorter</span>
+          </div>
+          <div class="summary-card" style="margin-top:14px;">
+            <span class="section-kicker">Preview</span>
+            <p>${escapeHtml(pkg.cvSummary)}</p>
+          </div>
+          <div class="question-nav">
+            <button type="button" class="active" data-inc-tone="formal">Formal</button>
+            <button type="button" data-inc-tone="human">Human</button>
+            <button type="button" data-inc-tone="short">Shorten</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeAttr(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function bindStageEvents() {
+      const roleInput = document.getElementById('stageRole');
+      const companyInput = document.getElementById('stageCompany');
+      const jobDescInput = document.getElementById('stageJobDesc');
+      const interviewInput = document.getElementById('interviewAnswer');
+      roleInput?.addEventListener('input', (e) => { state.role = e.target.value; syncBaseInputs(); renderStage(); });
+      companyInput?.addEventListener('input', (e) => { state.company = e.target.value; syncBaseInputs(); renderStage(); });
+      jobDescInput?.addEventListener('input', (e) => { state.jobDesc = e.target.value; syncBaseInputs(); updateMetrics(); renderStage(); });
+      interviewInput?.addEventListener('input', (e) => {
+        state.answers[state.interviewIndex] = e.target.value;
+        renderStage();
+        updateMetrics();
+      });
+
+      document.querySelector('[data-prev-question]')?.addEventListener('click', () => {
+        state.interviewIndex = Math.max(0, state.interviewIndex - 1);
+        renderStage();
+      });
+      document.querySelector('[data-next-question]')?.addEventListener('click', () => {
+        state.interviewIndex = Math.min(state.questions.length - 1, state.interviewIndex + 1);
+        renderStage();
+      });
+      document.querySelector('[data-use-sample]')?.addEventListener('click', () => {
+        state.answers[state.interviewIndex] = state.answers[state.interviewIndex] || sample.answers[state.interviewIndex];
+        renderStage();
+        updateMetrics();
+      });
+      document.querySelectorAll('[data-copy-field]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const pkg = buildPackage();
+          const field = btn.getAttribute('data-copy-field');
+          const value = field === 'summary' ? pkg.cvSummary : field === 'cover' ? pkg.coverLetter : pkg.applicationAnswer;
+          await copyText(value);
+        });
+      });
+      document.querySelectorAll('[data-inc-tone]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tone = btn.getAttribute('data-inc-tone');
+          if (tone === 'formal') state.tone = 'formal';
+          if (tone === 'human') state.tone = 'friendly';
+          if (tone === 'short') state.answers[state.interviewIndex] = shorten(state.answers[state.interviewIndex]);
+          syncBaseInputs();
+          updateHeader();
+          renderStage();
+          updateMetrics();
+        });
+      });
+      document.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.step = Number(btn.dataset.step);
+          renderStage();
+          saveState();
+        });
+      });
+    }
+
+    function shorten(text) {
+      const parts = String(text).split(/[.\n]/).map((p) => p.trim()).filter(Boolean);
+      return parts.length > 1 ? parts[0] + '.' : String(text).split(' ').slice(0, 18).join(' ');
+    }
+
+    function updateHeader() {
+      const provider = providerMeta[state.provider];
+      els.providerName.textContent = provider.name;
+      els.providerMeta.textContent = provider.desc;
+      els.activeProviderLabel.textContent = provider.name;
+      els.activeProviderDesc.textContent = state.apiKey.trim()
+        ? `API key loaded locally. ${provider.endpoint}`
+        : `Demo mode active. ${provider.endpoint}`;
+      els.tabMiMo.classList.toggle('active', state.provider === 'mimo');
+      els.tabOpenAI.classList.toggle('active', state.provider === 'openai');
+      els.apiKey.value = state.apiKey;
+      els.language.value = state.language;
+      els.tone.value = state.tone;
+      els.role.value = state.role;
+      els.company.value = state.company;
+      els.jobDesc.value = state.jobDesc;
+    }
+
+    function syncBaseInputs() {
+      saveState();
+      updateHeader();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        flashButton(els.copyPackageBtn, 'Copied');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        flashButton(els.copyPackageBtn, 'Copied');
+      }
+    }
+
+    function flashButton(button, label) {
+      const old = button.textContent;
+      button.textContent = label;
+      setTimeout(() => { button.textContent = old; }, 1200);
+    }
+
+    function exportMarkdown() {
+      const pkg = buildPackage();
+      const m = computeMetrics();
+      const md = `# CareerCraft AI Package\n\n## Target\n- Role: ${state.role}\n- Company: ${state.company}\n- Tone: ${state.tone}\n- Language: ${state.language === 'en' ? 'English' : 'Bahasa Indonesia'}\n\n## Fit\n- Fit score: ${m.fit}%\n- Skill score: ${m.skill}%\n- Keyword coverage: ${m.keywordCoverage}%\n- Confidence: ${m.confidence}\n\n## CV Summary\n${pkg.cvSummary}\n\n## Cover Letter\n${pkg.coverLetter}\n\n## Application Answer\n${pkg.applicationAnswer}\n\n## Key Selling Points\n${pkg.bullets.map((item) => `- ${item}`).join('\n')}\n\n## Notes\n${state.notes.map((item) => `- ${item}`).join('\n')}`;
+      copyText(md);
+    }
+
+    function resetSample() {
+      Object.assign(state, JSON.parse(JSON.stringify(defaultState)));
+      saveState();
+      updateHeader();
+      renderStage();
+      updateMetrics();
+    }
+
+    function attachBaseEvents() {
+      els.tabMiMo.addEventListener('click', () => {
+        state.provider = 'mimo';
+        syncBaseInputs();
+      });
+      els.tabOpenAI.addEventListener('click', () => {
+        state.provider = 'openai';
+        syncBaseInputs();
+      });
+      els.apiKey.addEventListener('input', () => {
+        state.apiKey = els.apiKey.value;
+        syncBaseInputs();
+      });
+      els.language.addEventListener('change', () => {
+        state.language = els.language.value;
+        syncBaseInputs();
+        renderStage();
+        updateMetrics();
+      });
+      els.tone.addEventListener('change', () => {
+        state.tone = els.tone.value;
+        syncBaseInputs();
+        updateMetrics();
+      });
+      els.role.addEventListener('input', () => {
+        state.role = els.role.value;
+        syncBaseInputs();
+        updateMetrics();
+      });
+      els.company.addEventListener('input', () => {
+        state.company = els.company.value;
+        syncBaseInputs();
+        updateMetrics();
+      });
+      els.jobDesc.addEventListener('input', () => {
+        state.jobDesc = els.jobDesc.value;
+        syncBaseInputs();
+        updateMetrics();
+      });
+      els.copyPackageBtn.addEventListener('click', async () => {
+        const pkg = buildPackage();
+        const m = computeMetrics();
+        const text = `CareerCraft AI\n\nFit: ${m.fit}%\nSkill: ${m.skill}%\nKeywords: ${m.keywordCoverage}%\n\nCV Summary\n${pkg.cvSummary}\n\nCover Letter\n${pkg.coverLetter}\n\nApplication Answer\n${pkg.applicationAnswer}`;
+        await copyText(text);
+      });
+      els.exportMdBtn.addEventListener('click', exportMarkdown);
+      els.resetBtn.addEventListener('click', resetSample);
+      els.moreFormalBtn.addEventListener('click', () => {
+        state.tone = 'formal';
+        syncBaseInputs();
+        updateMetrics();
+      });
+      els.lessAIBtn.addEventListener('click', () => {
+        state.notes.unshift('Rewrite with more human phrasing and less polished marketing tone.');
+        state.conversation.unshift({ who: 'Coach', text: 'Make it sound more like a real person and less like a template.' });
+        syncBaseInputs();
+        renderStage();
+        updateMetrics();
+      });
+      els.shorterBtn.addEventListener('click', () => {
+        state.answers = state.answers.map((answer) => shorten(answer));
+        state.notes.unshift('Shorten the application materials without losing the core signal.');
+        syncBaseInputs();
+        renderStage();
+        updateMetrics();
+      });
+      document.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.step = Number(btn.dataset.step);
+          renderStage();
+        });
+      });
+    }
+
+    updateHeader();
+    attachBaseEvents();
+    renderStage();
+    updateMetrics();
+    saveState();
+  </script>
+</body>
+</html>
