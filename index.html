@@ -703,7 +703,8 @@
             Turn a guided career interview into a role-fit analysis, a tailored CV summary, a polished cover letter, and short application answers. MiMo is the default provider, OpenAI is the fallback.
           </p>
           <div class="hero-actions">
-            <button class="primary" id="copyPackageBtn">Copy package</button>
+            <button class="primary" id="generateApiBtn">Generate with API</button>
+            <button class="ghost" id="copyPackageBtn">Copy package</button>
             <button class="ghost" id="exportMdBtn">Export Markdown</button>
             <button class="ghost" id="resetBtn">Reset sample</button>
           </div>
@@ -870,6 +871,7 @@
         'Need a stronger opening line for the cover letter.',
         'Keep the summary grounded and not overly polished.'
       ],
+      apiResult: null,
       conversation: [
         { who: 'Coach', text: 'Let\'s turn your background into a tailored application package.' },
         { who: 'You', text: 'I want a package that feels natural, specific, and not AI-generated.' },
@@ -904,6 +906,7 @@
       summaryText: document.getElementById('summaryText'),
       sellingPoints: document.getElementById('sellingPoints'),
       chatLog: document.getElementById('chatLog'),
+      generateApiBtn: document.getElementById('generateApiBtn'),
       copyPackageBtn: document.getElementById('copyPackageBtn'),
       exportMdBtn: document.getElementById('exportMdBtn'),
       resetBtn: document.getElementById('resetBtn'),
@@ -1023,6 +1026,14 @@
     }
 
     function buildPackage() {
+      if (state.apiResult) {
+        return {
+          cvSummary: state.apiResult.cvSummary || '',
+          coverLetter: state.apiResult.coverLetter || '',
+          applicationAnswer: state.apiResult.applicationAnswer || '',
+          bullets: Array.isArray(state.apiResult.sellingPoints) ? state.apiResult.sellingPoints : [],
+        };
+      }
       const m = computeMetrics();
       const lang = state.language;
       const role = state.role;
@@ -1381,6 +1392,46 @@
       updateHeader();
     }
 
+
+
+    async function generateWithApi() {
+      const oldLabel = els.generateApiBtn.textContent;
+      els.generateApiBtn.textContent = 'Generating...';
+      els.generateApiBtn.disabled = true;
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: state.provider,
+            role: state.role,
+            company: state.company,
+            language: state.language,
+            tone: state.tone,
+            jobDesc: state.jobDesc,
+            answers: state.answers,
+            notes: state.notes,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Generate failed');
+        state.apiResult = data;
+        state.conversation.unshift({ who: 'Coach', text: data.fallback ? 'Generated with local fallback because server API key is not configured.' : `Generated with ${data.provider}.` });
+        saveState();
+        renderStage();
+        updateMetrics();
+        flashButton(els.generateApiBtn, data.fallback ? 'Fallback generated' : 'Generated');
+      } catch (error) {
+        state.conversation.unshift({ who: 'Coach', text: `API error: ${error.message}` });
+        renderStage();
+        updateMetrics();
+        flashButton(els.generateApiBtn, 'API error');
+      } finally {
+        els.generateApiBtn.disabled = false;
+        setTimeout(() => { els.generateApiBtn.textContent = oldLabel; }, 1300);
+      }
+    }
+
     async function copyText(text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -1456,6 +1507,7 @@
         syncBaseInputs();
         updateMetrics();
       });
+      els.generateApiBtn.addEventListener('click', generateWithApi);
       els.copyPackageBtn.addEventListener('click', async () => {
         const pkg = buildPackage();
         const m = computeMetrics();

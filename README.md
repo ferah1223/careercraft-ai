@@ -2,7 +2,7 @@
 
 **A MiMo-first AI career coach that turns a guided interview into a tailored application package.**
 
-CareerCraft AI is a polished prototype for job seekers who want more than a generic cover letter generator. It guides the user through role setup, interview prompts, fit analysis, package generation, and final refinement.
+CareerCraft AI is a small full-stack prototype for job seekers who want more than a generic cover letter generator. It guides the user through role setup, interview prompts, fit analysis, package generation, and final refinement.
 
 ## What it does
 
@@ -10,15 +10,66 @@ CareerCraft AI is a polished prototype for job seekers who want more than a gene
 - Uses a guided interview to collect career context step by step
 - Produces a fit analysis with strengths, gaps, and keyword coverage
 - Generates a CV summary, cover letter, and short application answer
-- Lets the user refine the output with quick actions like more formal, less AI-sounding, and shorter
 - Supports MiMo as the default provider and OpenAI as the fallback
-- Stores demo API keys only in browser `localStorage`
+- Uses a backend API proxy so real provider keys stay server-side
+- Includes local fallback output if no API key is configured
 
-## Why this project exists
+## Running locally
 
-Most application tools stop at template filling. CareerCraft AI is built to feel more like a career coach: it asks for context first, analyses the fit second, and only then generates the final copy.
+Clone the repo:
 
-That flow makes the output feel more grounded, more specific, and easier to reuse for real applications.
+```bash
+git clone https://github.com/ferah1223/careercraft-ai.git
+cd careercraft-ai
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Copy the environment template:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and add your API key:
+
+```env
+PORT=5173
+
+MIMO_API_KEY=your_mimo_api_key_here
+MIMO_BASE_URL=https://api.mimo.example/v1
+MIMO_MODEL=mimo-v2.5
+
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Run the app:
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:5173
+```
+
+## How to use the API key
+
+1. Put your real key in `.env`, not inside the frontend code.
+2. Use `MIMO_API_KEY` for MiMo.
+3. Use `OPENAI_API_KEY` only if you want OpenAI fallback.
+4. Start the server with `npm run dev`.
+5. Open the app and click **Generate with API**.
+
+If no server-side key is configured, the app still works in fallback/demo mode.
 
 ## Core flow
 
@@ -51,40 +102,9 @@ That flow makes the output feel more grounded, more specific, and easier to reus
    - Shorter
    - Copy and export actions
 
-## Key features
-
-- MiMo default provider
-- OpenAI fallback provider
-- API key input for prototype/demo use
-- Dark dashboard UI with dense but readable layout
-- Local settings persistence
-- Markdown export flow
-- Copy-ready generated text blocks
-- Responsive layout for desktop and mobile
-
-## How to run
-
-Open `index.html` directly in a browser:
-
-```bash
-xdg-open index.html
-```
-
-Or serve it locally:
-
-```bash
-python3 -m http.server 5173
-```
-
-Then open:
-
-```text
-http://localhost:5173
-```
-
 ## Notes
 
-This is a frontend prototype. API keys are stored only in browser `localStorage` for demo purposes. A production version should route provider calls through a backend or API gateway so keys are never exposed client-side.
+This version uses a Node/Express backend proxy. That is safer than putting API keys directly in the browser. Do not commit `.env` or real API keys.
 
 ## Positioning
 
